@@ -1,0 +1,220 @@
+
+/* CONFIGURAÇÕES GERAIS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f6fc;
+    color: #202b3c;
+    line-height: 1.6;
+}
+
+/* CABEÇALHO */
+.topo {
+    background: linear-gradient(135deg, #101d35, #174b91);
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.topo h1 {
+    font-size: 38px;
+    letter-spacing: 1px;
+}
+
+.topo h1 span {
+    color: #55b7ff;
+}
+
+.topo p {
+    margin-top: 5px;
+    color: #dceaff;
+}
+
+/* CONTEÚDO PRINCIPAL */
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: 35px auto;
+}
+
+.apresentacao {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.apresentacao h2 {
+    font-size: 28px;
+    color: #153d72;
+    margin-bottom: 10px;
+}
+
+/* CALCULADORA */
+.calculadora,
+.historico {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(20, 50, 90, 0.08);
+}
+
+.calculadora h2,
+.historico h2 {
+    color: #153d72;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd5e2;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2376c9;
+    box-shadow: 0 0 0 3px rgba(35, 118, 201, 0.12);
+}
+
+/* BOTÃO */
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: none;
+    border-radius: 8px;
+    background: #1768b5;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #104d8a;
+    transform: translateY(-2px);
+}
+
+/* RESULTADO */
+.resultado {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #edf5ff;
+    color: #153d72;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.resultado:empty {
+    display: none;
+}
+
+/* HISTÓRICO */
+.item-historico {
+    background: #f4f7fb;
+    border-left: 4px solid #2376c9;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+}
+
+.item-historico strong {
+    color: #153d72;
+}
+
+.item-historico button {
+    margin-top: 10px;
+    padding: 9px;
+    background: #d94b4b;
+    font-size: 13px;
+}
+
+/* RODAPÉ */
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #101d35;
+    color: #dceaff;
+    margin-top: 40px;
+    font-size: 14px;
+}
+
+/* CELULARES */
+@media (max-width: 600px) {
+    .topo h1 {
+        font-size: 30px;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .calculadora,
+    .historico {
+        padding: 20px;
+    }
+
+    .apresentacao h2 {
+        font-size: 24px;
+    }
+}
+
+.campo-feriado {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.campo-feriado input {
+    flex: 1;
+}
+
+.campo-feriado button {
+    width: auto;
+    min-width: 120px;
+    margin-top: 0;
+}
+
+.feriado-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #edf5ff;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 7px;
+}
+
+.feriado-item button {
+    width: auto;
+    margin: 0;
+    padding: 7px 12px;
+    background: #d94b4b;
+}
+
+@media (max-width: 450px) {
+    .campo-feriado {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .campo-feriado button {
+        width: 100%;
+    }
+}
