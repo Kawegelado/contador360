@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kawegelado.github.io/contador360/sitemap.xml
