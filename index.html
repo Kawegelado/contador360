@@ -2,35 +2,26 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-   
-<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Contador360 | Contador de Dias e Calculadora de Datas</title>
+    <title>Contador360 | Contador de Dias</title>
 
-    <meta name="description" content="Calcule dias corridos e dias úteis entre duas datas. Organize seu tempo de trabalho, férias, viagens, namoro e eventos com o Contador360.">
-
+    <meta name="description" content="Calcule dias corridos e dias úteis entre duas datas.">
     <meta name="robots" content="index, follow">
-
     <link rel="canonical" href="https://kawegelado.github.io/contador360/">
-
     <meta name="theme-color" content="#101d35">
+    <meta name="google-site-verification" content="fvXd8svWP4nkvINHECcTu9sF0jBs_h-TW7koTxuXvi4">
 
-   <meta name="google-site-verification" content="fvXd8svWP4nkvINHECcTu9sF0jBs_h-TW7koTxuXvi4" />
-
-    <!-- Compartilhamento em redes sociais -->
     <meta property="og:title" content="Contador360 | Contador de Dias">
-    <meta property="og:description" content="Descubra quantos dias corridos e úteis existem entre duas datas.">
+    <meta property="og:description" content="Calcule dias corridos e dias úteis entre duas datas.">
     <meta property="og:url" content="https://kawegelado.github.io/contador360/">
     <meta property="og:type" content="website">
 
-    <!-- Ícone do site -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-
-    <title>Contador360</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <header class="topo">
@@ -39,6 +30,7 @@
     </header>
 
     <main class="container">
+
         <section class="apresentacao">
             <h2>Calcule seus dias</h2>
             <p>
@@ -47,28 +39,69 @@
             </p>
         </section>
 
-       <section class="apresentacao">
-    <h2>Calculadora de dias corridos e dias úteis</h2>
+        <section class="calculadora">
+            <h2>Nova contagem</h2>
 
-    <p>
-        O Contador360 é uma ferramenta gratuita para calcular
-        quantos dias existem entre duas datas. Descubra o tempo
-        de trabalho, períodos de férias, aniversários de namoro,
-        viagens e datas especiais.
-    </p>
+            <label for="nome">Nome da contagem</label>
+            <input type="text" id="nome" placeholder="Ex.: Minhas férias">
 
-    <p>
-        Calcule dias corridos, dias úteis e desconte os feriados
-        que desejar. Salve suas contagens e compartilhe os resultados
-        com facilidade.
-    </p>
-</section>
+            <label for="dataInicio">Data inicial</label>
+            <input type="date" id="dataInicio">
+
+            <label for="dataFim">Data final</label>
+            <input type="date" id="dataFim">
+
+            <button type="button" onclick="calcularDias()">
+                Calcular dias
+            </button>
+
+            <div id="resultado" class="resultado"></div>
+        </section>
+
+        <section class="calculadora">
+            <h2>Feriados</h2>
+            <p>Adicione feriados para descontá-los dos dias úteis.</p>
+
+            <label for="feriado">Data do feriado</label>
+
+            <div class="campo-feriado">
+                <input type="date" id="feriado">
+
+                <button type="button" onclick="adicionarFeriado()">
+                    Adicionar
+                </button>
+            </div>
+
+            <div id="listaFeriados"></div>
+        </section>
+
         <section class="historico">
             <h2>Histórico de contagens</h2>
+
+            <label for="pesquisaHistorico">
+                Pesquisar contagem
+            </label>
+
+            <input
+                type="search"
+                id="pesquisaHistorico"
+                placeholder="Digite o nome de uma contagem..."
+                oninput="filtrarHistorico()"
+            >
+
+            <button
+                type="button"
+                onclick="limparHistorico()"
+                class="botao-limpar"
+            >
+                Limpar todo o histórico
+            </button>
+
             <div id="listaHistorico">
                 <p>Suas contagens salvas aparecerão aqui.</p>
             </div>
         </section>
+
     </main>
 
     <footer>
@@ -76,5 +109,6 @@
     </footer>
 
     <script src="script.js"></script>
+
 </body>
 </html>
