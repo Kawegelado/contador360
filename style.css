@@ -550,3 +550,151 @@ footer p {
     background: var(--azul-destaque);
     transform: translateY(-4px);
 }
+
+/* BOTÃO DE EXPORTAR HISTÓRICO */
+.botao-exportar {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    margin: 20px auto;
+    padding: 13px 20px;
+    background: #1768c4;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.botao-exportar:hover {
+    background: #10213f;
+    transform: translateY(-2px);
+}
+
+.botao-exportar:active {
+    transform: scale(0.98);
+}
+
+/* BOTÃO DE IMPORTAR HISTÓRICO */
+.botao-importar {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    margin: 12px auto 20px;
+    padding: 13px 20px;
+    background: #10213f;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.botao-importar:hover {
+    background: #1768c4;
+    transform: translateY(-2px);
+}
+
+.botao-importar:active {
+    transform: scale(0.98);
+}
+
+/* ========================================
+   CONTADOR360 - AJUSTES FINAIS
+======================================== */
+
+/* CAMPOS DE SELEÇÃO */
+select {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #d3ddeb;
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--texto);
+    background: var(--branco);
+    outline: none;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+body[data-tema="escuro"] select {
+    background: #24344a;
+    border-color: #40536d;
+    color: #e5edf8;
+}
+
+select:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 4px rgba(35, 118, 201, 0.12);
+}
+
+/* CAMPOS DE TEXTO E DATA */
+input,
+select {
+    max-width: 100%;
+}
+
+/* BOTÕES COM MELHOR ACESSIBILIDADE */
+button,
+.botao-importar {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* BOTÕES DO HISTÓRICO */
+.item-historico button {
+    margin-right: 8px;
+}
+
+/* BOTÃO VOLTAR AO TOPO */
+.botao-voltar-topo {
+    display: none;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+}
+
+/* FERiados NO TEMA ESCURO */
+body[data-tema="escuro"] .feriado-item {
+    background: #24344a;
+    border-color: #40536d;
+}
+
+/* BOTÕES DE IMPORTAÇÃO E EXPORTAÇÃO */
+.botao-exportar,
+.botao-importar {
+    text-align: center;
+}
+
+/* RESPONSIVIDADE PARA CELULARES */
+@media (max-width: 600px) {
+    .item-historico button {
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 8px;
+    }
+
+    .botao-exportar,
+    .botao-importar {
+        max-width: 100%;
+    }
+
+    .botao-voltar-topo {
+        right: 15px;
+        bottom: 15px;
+    }
+}
