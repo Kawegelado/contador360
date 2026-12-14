@@ -16,7 +16,10 @@ let idEmEdicao = null;
 
 window.resultadoAtual = null;
 
-// Protege textos digitados pelo usuário
+// ========================================
+// PROTEÇÃO E FORMATAÇÃO
+// ========================================
+
 function escaparHTML(texto) {
     return String(texto).replace(/[&<>"']/g, caractere => ({
         "&": "&amp;",
@@ -27,18 +30,15 @@ function escaparHTML(texto) {
     })[caractere]);
 }
 
-// Converte data para horário local
 function converterData(valor) {
     const [ano, mes, dia] = valor.split("-").map(Number);
     return new Date(ano, mes - 1, dia);
 }
 
-// Formata data
 function formatarData(data) {
     return data.toLocaleDateString("pt-BR");
 }
 
-// Calcula diferença em dias sem problemas de horário de verão
 function diferencaEmDias(inicio, fim) {
     const inicioUTC = Date.UTC(
         inicio.getFullYear(),
@@ -55,7 +55,10 @@ function diferencaEmDias(inicio, fim) {
     return Math.round((fimUTC - inicioUTC) / 86400000);
 }
 
-// Adiciona meses mantendo o dia quando possível
+// ========================================
+// CÁLCULO DE PERÍODOS
+// ========================================
+
 function adicionarMeses(data, quantidade) {
     const resultado = new Date(
         data.getFullYear(),
@@ -76,7 +79,6 @@ function adicionarMeses(data, quantidade) {
     return resultado;
 }
 
-// Calcula anos, meses e dias completos
 function calcularPeriodo(inicio, fim) {
     let anos = 0;
     let meses = 0;
@@ -103,12 +105,142 @@ function calcularPeriodo(inicio, fim) {
     return { anos, meses, dias };
 }
 
-// Calcula dias úteis descontando fins de semana e feriados
+// ========================================
+// FERIADOS NACIONAIS AUTOMÁTICOS
+// ========================================
+
+function calcularPascoa(ano) {
+    const a = ano % 19;
+    const b = Math.floor(ano / 100);
+    const c = ano % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+
+    const mes = Math.floor((h + l - 7 * m + 114) / 31);
+    const dia = ((h + l - 7 * m + 114) % 31) + 1;
+
+    return new Date(ano, mes - 1, dia);
+}
+
+function obterFeriadosNacionais(ano) {
+    const datas = [
+        `${ano}-01-01`,
+        `${ano}-04-21`,
+        `${ano}-05-01`,
+        `${ano}-09-07`,
+        `${ano}-10-12`,
+        `${ano}-11-02`,
+        `${ano}-11-15`,
+        `${ano}-11-20`,
+        `${ano}-12-25`
+    ];
+
+    const pascoa = calcularPascoa(ano);
+
+    const sextaSanta = new Date(
+        ano,
+        pascoa.getMonth(),
+        pascoa.getDate() - 2
+    );
+
+    const dataSextaSanta =
+        ano + "-" +
+        String(sextaSanta.getMonth() + 1).padStart(2, "0") + "-" +
+        String(sextaSanta.getDate()).padStart(2, "0");
+
+    datas.push(dataSextaSanta);
+
+    return datas.sort();
+}
+
+// ========================================
+// EXIBIR LISTA DE FERIADOS NACIONAIS
+// ========================================
+
+function mostrarFeriadosNacionais() {
+    const campoAno = document.getElementById("anoFeriados");
+    const lista = document.getElementById("listaFeriadosNacionais");
+
+    if (!campoAno || !lista) return;
+
+    const ano = Number(campoAno.value);
+
+    if (!ano) return;
+
+    const feriadosDoAno = obterFeriadosNacionais(ano);
+
+    const nomesFeriados = {
+        "01-01": "Confraternização Universal",
+        "04-21": "Tiradentes",
+        "05-01": "Dia do Trabalho",
+        "09-07": "Independência do Brasil",
+        "10-12": "Nossa Senhora Aparecida",
+        "11-02": "Finados",
+        "11-15": "Proclamação da República",
+        "11-20": "Dia Nacional de Zumbi e da Consciência Negra",
+        "12-25": "Natal"
+    };
+
+    lista.innerHTML = `
+        <div class="lista-feriados-nacionais">
+            ${feriadosDoAno.map(data => {
+                const dataObjeto = converterData(data);
+                const mesDia = data.substring(5);
+                const nome = nomesFeriados[mesDia] || "Sexta-feira Santa";
+
+                return `
+                    <div class="feriado-item">
+                        <strong>${formatarData(dataObjeto)}</strong>
+                        <span>${nome}</span>
+                    </div>
+                `;
+            }).join("")}
+        </div>
+    `;
+}
+
+function carregarAnosFeriados() {
+    const campoAno = document.getElementById("anoFeriados");
+
+    if (!campoAno) return;
+
+    const anoAtual = new Date().getFullYear();
+
+    campoAno.innerHTML = "";
+
+    for (
+        let ano = anoAtual - 2;
+        ano <= anoAtual + 5;
+        ano++
+    ) {
+        const opcao = document.createElement("option");
+
+        opcao.value = ano;
+        opcao.textContent = ano;
+
+        campoAno.appendChild(opcao);
+    }
+
+    campoAno.value = anoAtual;
+
+    mostrarFeriadosNacionais();
+}
+
+// ========================================
+// CÁLCULO DE DIAS ÚTEIS
+// ========================================
+
 function calcularDiasUteis(inicio, fim) {
     let quantidade = 0;
     let data = new Date(inicio);
 
-    // Não conta o dia inicial
     data.setDate(data.getDate() + 1);
 
     while (data <= fim) {
@@ -119,7 +251,9 @@ function calcularDiasUteis(inicio, fim) {
             String(data.getMonth() + 1).padStart(2, "0") + "-" +
             String(data.getDate()).padStart(2, "0");
 
-        const ehFeriado = feriados.includes(dataFormatada);
+        const ehFeriado =
+            feriados.includes(dataFormatada) ||
+            obterFeriadosNacionais(data.getFullYear()).includes(dataFormatada);
 
         if (
             diaSemana !== 0 &&
@@ -135,7 +269,10 @@ function calcularDiasUteis(inicio, fim) {
     return quantidade;
 }
 
-// Calcula a contagem regressiva
+// ========================================
+// CONTAGEM REGRESSIVA
+// ========================================
+
 function calcularContagemRegressiva(fim) {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -153,7 +290,10 @@ function calcularContagemRegressiva(fim) {
     return `A data final passou há ${Math.abs(diferenca)} dia(s).`;
 }
 
-// Atualiza o texto do botão principal
+// ========================================
+// BOTÃO DE CÁLCULO
+// ========================================
+
 function atualizarBotaoCalculo() {
     const botao = document.querySelector(".calculadora button");
 
@@ -164,7 +304,10 @@ function atualizarBotaoCalculo() {
     }
 }
 
-// Função principal de cálculo
+// ========================================
+// FUNÇÃO PRINCIPAL DE CÁLCULO
+// ========================================
+
 function calcularDias() {
     const campoNome = document.getElementById("nome");
     const valorInicio = document.getElementById("dataInicio").value;
@@ -194,7 +337,6 @@ function calcularDias() {
         return;
     }
 
-    // Resultados
     const diasCorridos = diferencaEmDias(inicio, fim);
     const diasUteis = calcularDiasUteis(inicio, fim);
 
@@ -205,7 +347,6 @@ function calcularDias() {
 
     const titulo = nome || "Minha contagem";
 
-    // Exibe os resultados
     resultado.innerHTML = `
         <h3>${escaparHTML(titulo)}</h3>
 
@@ -239,7 +380,6 @@ function calcularDias() {
         </button>
     `;
 
-    // Cria ou atualiza o registro
     if (idEmEdicao !== null) {
         const indice = historico.findIndex(
             item => item.id === idEmEdicao
@@ -254,6 +394,8 @@ function calcularDias() {
                 corridos: diasCorridos,
                 uteis: diasUteis
             };
+
+            window.resultadoAtual = historico[indice];
         }
 
         idEmEdicao = null;
@@ -270,32 +412,19 @@ function calcularDias() {
         };
 
         historico.unshift(registro);
-
-        // Mantém as 20 contagens mais recentes
         historico = historico.slice(0, 20);
 
         window.resultadoAtual = registro;
-    }
-
-    // Atualiza o resultado atual
-    if (idEmEdicao === null) {
-        const registroAtualizado = historico.find(
-            item =>
-                item.inicio === valorInicio &&
-                item.fim === valorFim &&
-                item.nome === titulo
-        );
-
-        if (registroAtualizado) {
-            window.resultadoAtual = registroAtualizado;
-        }
     }
 
     salvarHistorico();
     mostrarHistorico();
 }
 
-// Limpa os campos sem apagar o histórico
+// ========================================
+// LIMPAR CAMPOS
+// ========================================
+
 function limparCampos() {
     document.getElementById("nome").value = "";
     document.getElementById("dataInicio").value = "";
@@ -309,7 +438,10 @@ function limparCampos() {
     atualizarBotaoCalculo();
 }
 
-// Salva o histórico
+// ========================================
+// HISTÓRICO
+// ========================================
+
 function salvarHistorico() {
     localStorage.setItem(
         "contador360_historico",
@@ -317,7 +449,6 @@ function salvarHistorico() {
     );
 }
 
-// Exibe o histórico e aplica a pesquisa
 function mostrarHistorico() {
     const lista = document.getElementById("listaHistorico");
 
@@ -366,12 +497,10 @@ function mostrarHistorico() {
     `).join("");
 }
 
-// Pesquisa contagens pelo nome
 function filtrarHistorico() {
     mostrarHistorico();
 }
 
-// Carrega uma contagem para edição
 function editarHistorico(id) {
     const item = historico.find(
         registro => registro.id === Number(id)
@@ -403,7 +532,6 @@ function editarHistorico(id) {
     });
 }
 
-// Exclui uma contagem
 function excluirHistorico(id) {
     const idNumerico = Number(id);
 
@@ -426,7 +554,6 @@ function excluirHistorico(id) {
     mostrarHistorico();
 }
 
-// Limpa todo o histórico com confirmação
 function limparHistorico() {
     if (historico.length === 0) {
         alert("O histórico já está vazio.");
@@ -437,9 +564,7 @@ function limparHistorico() {
         "Tem certeza de que deseja apagar todo o histórico? Essa ação não poderá ser desfeita."
     );
 
-    if (!confirmacao) {
-        return;
-    }
+    if (!confirmacao) return;
 
     historico = [];
     idEmEdicao = null;
@@ -452,7 +577,10 @@ function limparHistorico() {
     alert("Histórico apagado com sucesso!");
 }
 
-// Compartilha o resultado
+// ========================================
+// COMPARTILHAMENTO
+// ========================================
+
 async function compartilharResultado() {
     const item = window.resultadoAtual;
 
@@ -492,7 +620,10 @@ Dias úteis: ${item.uteis}`;
     }
 }
 
-// Adiciona um feriado
+// ========================================
+// FERIADOS MANUAIS
+// ========================================
+
 function adicionarFeriado() {
     const campo = document.getElementById("feriado");
 
@@ -522,7 +653,6 @@ function adicionarFeriado() {
     mostrarFeriados();
 }
 
-// Exibe os feriados
 function mostrarFeriados() {
     const lista = document.getElementById("listaFeriados");
 
@@ -539,7 +669,6 @@ function mostrarFeriados() {
     `).join("");
 }
 
-// Remove um feriado
 function removerFeriado(data) {
     feriados = feriados.filter(
         item => item !== data
@@ -553,13 +682,77 @@ function removerFeriado(data) {
     mostrarFeriados();
 }
 
-// Inicialização
-document.addEventListener("DOMContentLoaded", function() {
+// ========================================
+// TEMA CLARO E ESCURO
+// ========================================
+
+function aplicarTema(tema) {
+    document.body.setAttribute("data-tema", tema);
+
+    const botao = document.getElementById("botaoTema");
+
+    if (botao) {
+        if (tema === "escuro") {
+            botao.textContent = "☀️ Tema claro";
+            botao.setAttribute("aria-label", "Ativar tema claro");
+        } else {
+            botao.textContent = "🌙 Tema escuro";
+            botao.setAttribute("aria-label", "Ativar tema escuro");
+        }
+    }
+
+    localStorage.setItem("contador360_tema", tema);
+}
+
+function alternarTema() {
+    const temaAtual =
+        document.body.getAttribute("data-tema") || "claro";
+
+    const novoTema =
+        temaAtual === "escuro" ? "claro" : "escuro";
+
+    aplicarTema(novoTema);
+}
+
+function carregarTema() {
+    const temaSalvo =
+        localStorage.getItem("contador360_tema") || "claro";
+
+    aplicarTema(temaSalvo);
+}
+
+// ========================================
+// VOLTAR AO TOPO
+// ========================================
+
+function voltarAoTopo() {
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// ========================================
+// INICIALIZAÇÃO
+// ========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    carregarTema();
     mostrarHistorico();
     mostrarFeriados();
+    carregarAnosFeriados();
     atualizarBotaoCalculo();
 
-    // Recupera cálculo recebido por link
+    const botaoTopo = document.getElementById("voltarTopo");
+
+    window.addEventListener("scroll", () => {
+        if (botaoTopo) {
+            botaoTopo.style.display =
+                window.scrollY > 300 ? "block" : "none";
+        }
+    });
+
     const parametros = new URLSearchParams(
         window.location.search
     );
@@ -578,4 +771,5 @@ document.addEventListener("DOMContentLoaded", function() {
 
         calcularDias();
     }
+
 });

@@ -18,6 +18,19 @@
     --sombra: 0 12px 35px rgba(20, 45, 85, 0.07);
 }
 
+/* CORES DO TEMA ESCURO */
+body[data-tema="escuro"] {
+    --azul-escuro: #dceaff;
+    --azul: #4899ed;
+    --azul-claro: #203957;
+    --texto: #e5edf8;
+    --texto-suave: #aabbd1;
+    --fundo: #101827;
+    --branco: #1b293c;
+    --borda: #304158;
+    --sombra: 0 12px 35px rgba(0, 0, 0, 0.20);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -33,6 +46,7 @@ body {
     background: var(--fundo);
     color: var(--texto);
     line-height: 1.7;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* CABEÇALHO */
@@ -86,6 +100,27 @@ body {
     margin-top: 10px;
     color: #dceaff;
     font-size: 17px;
+}
+
+/* BOTÃO DE TEMA */
+.botao-tema {
+    position: absolute;
+    z-index: 5;
+    top: 20px;
+    right: 20px;
+    width: auto;
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    font-size: 14px;
+    backdrop-filter: blur(8px);
+}
+
+.botao-tema:hover {
+    background: rgba(255, 255, 255, 0.25);
 }
 
 /* CONTEÚDO PRINCIPAL */
@@ -159,6 +194,12 @@ input {
     transition: 0.25s ease;
 }
 
+body[data-tema="escuro"] input {
+    background: #24344a;
+    border-color: #40536d;
+    color: #e5edf8;
+}
+
 input:hover {
     border-color: #a9c7e9;
 }
@@ -173,6 +214,14 @@ input::placeholder {
     color: #9aa8ba;
 }
 
+body[data-tema="escuro"] input::placeholder {
+    color: #91a3ba;
+}
+
+body[data-tema="escuro"] input::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
 /* BOTÕES */
 button {
     display: inline-block;
@@ -182,7 +231,7 @@ button {
     border: none;
     border-radius: 10px;
     background: linear-gradient(135deg, #1768b5, #2789df);
-    color: var(--branco);
+    color: #ffffff;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
@@ -218,6 +267,12 @@ button:focus-visible {
     overflow-wrap: anywhere;
 }
 
+body[data-tema="escuro"] .resultado {
+    background: linear-gradient(135deg, #203957, #263c58);
+    color: #e5edf8;
+    border-color: #405b7c;
+}
+
 .resultado:empty {
     display: none;
 }
@@ -243,9 +298,17 @@ button:focus-visible {
     transition: 0.25s ease;
 }
 
+body[data-tema="escuro"] .item-historico {
+    background: #24344a;
+}
+
 .item-historico:hover {
     background: #f0f6ff;
     transform: translateX(3px);
+}
+
+body[data-tema="escuro"] .item-historico:hover {
+    background: #2b405b;
 }
 
 .item-historico strong {
@@ -320,6 +383,15 @@ button:focus-visible {
     background: #b8323d;
 }
 
+/* BOTÃO LIMPAR HISTÓRICO */
+.botao-limpar {
+    background: var(--vermelho);
+}
+
+.botao-limpar:hover {
+    background: #b8323d;
+}
+
 /* RODAPÉ */
 footer {
     text-align: center;
@@ -355,7 +427,7 @@ footer p {
 /* TABLETS */
 @media (max-width: 768px) {
     .topo {
-        padding: 50px 18px;
+        padding: 60px 18px 50px;
     }
 
     .topo h1 {
@@ -375,7 +447,7 @@ footer p {
 /* CELULARES */
 @media (max-width: 600px) {
     .topo {
-        padding: 42px 15px;
+        padding: 65px 15px 42px;
     }
 
     .topo h1 {
@@ -384,6 +456,13 @@ footer p {
 
     .topo p {
         font-size: 14px;
+    }
+
+    .botao-tema {
+        top: 12px;
+        right: 12px;
+        padding: 8px 12px;
+        font-size: 12px;
     }
 
     .container {
@@ -442,4 +521,32 @@ footer p {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* ========================================
+   BOTÃO VOLTAR AO TOPO
+======================================== */
+
+.botao-voltar-topo {
+    display: none;
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: var(--azul);
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    transition: 0.3s;
+}
+
+.botao-voltar-topo:hover {
+    background: var(--azul-destaque);
+    transform: translateY(-4px);
 }

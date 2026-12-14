@@ -25,9 +25,22 @@
 <body>
 
     <header class="topo">
-        <h1>Contador<span>360</span></h1>
-        <p>Conte o tempo. Valorize cada momento.</p>
-    </header>
+
+    <button
+        type="button"
+        id="botaoTema"
+        class="botao-tema"
+        onclick="alternarTema()"
+        aria-label="Ativar tema escuro"
+    >
+        🌙 Tema escuro
+    </button>
+
+    <h1>Contador<span>360</span></h1>
+
+    <p>Conte o tempo. Valorize cada momento.</p>
+
+</header>
 
     <main class="container">
 
@@ -73,6 +86,18 @@
             </div>
 
             <div id="listaFeriados"></div>
+            <hr>
+
+<h3>Feriados nacionais do Brasil</h3>
+
+<p>Consulte os feriados nacionais de cada ano.</p>
+
+<label for="anoFeriados">Selecione o ano:</label>
+
+<select id="anoFeriados" onchange="mostrarFeriadosNacionais()">
+</select>
+
+<div id="listaFeriadosNacionais"></div>
         </section>
 
         <section class="historico">
@@ -107,6 +132,16 @@
     <footer>
         <p>© 2026 Contador360 - Todos os direitos reservados.</p>
     </footer>
+
+<button
+    type="button"
+    id="voltarTopo"
+    class="botao-voltar-topo"
+    onclick="voltarAoTopo()"
+    aria-label="Voltar ao topo"
+>
+    ↑
+</button>
 
     <script src="script.js"></script>
 
