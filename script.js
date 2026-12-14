@@ -1,16 +1,26 @@
 
 // ========================================
-// CONTADOR360 - VERSÃO APRIMORADA
+// CONTADOR360 - VERSÃO CORRIGIDA
 // ========================================
 
-// Carrega o histórico e os feriados salvos
-let historico = JSON.parse(
-    localStorage.getItem("contador360_historico") || "[]"
-);
+// ========================================
+// CARREGAMENTO DOS DADOS
+// ========================================
 
-let feriados = JSON.parse(
-    localStorage.getItem("contador360_feriados") || "[]"
-);
+function carregarDados(chave) {
+    try {
+        const dados = JSON.parse(
+            localStorage.getItem(chave) || "[]"
+        );
+
+        return Array.isArray(dados) ? dados : [];
+    } catch (erro) {
+        return [];
+    }
+}
+
+let historico = carregarDados("contador360_historico");
+let feriados = carregarDados("contador360_feriados");
 
 let idEmEdicao = null;
 
@@ -109,28 +119,8 @@ function calcularPeriodo(inicio, fim) {
 // FERIADOS NACIONAIS AUTOMÁTICOS
 // ========================================
 
-function calcularPascoa(ano) {
-    const a = ano % 19;
-    const b = Math.floor(ano / 100);
-    const c = ano % 100;
-    const d = Math.floor(b / 4);
-    const e = b % 4;
-    const f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4);
-    const k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451);
-
-    const mes = Math.floor((h + l - 7 * m + 114) / 31);
-    const dia = ((h + l - 7 * m + 114) % 31) + 1;
-
-    return new Date(ano, mes - 1, dia);
-}
-
 function obterFeriadosNacionais(ano) {
-    const datas = [
+    return [
         `${ano}-01-01`,
         `${ano}-04-21`,
         `${ano}-05-01`,
@@ -141,27 +131,10 @@ function obterFeriadosNacionais(ano) {
         `${ano}-11-20`,
         `${ano}-12-25`
     ];
-
-    const pascoa = calcularPascoa(ano);
-
-    const sextaSanta = new Date(
-        ano,
-        pascoa.getMonth(),
-        pascoa.getDate() - 2
-    );
-
-    const dataSextaSanta =
-        ano + "-" +
-        String(sextaSanta.getMonth() + 1).padStart(2, "0") + "-" +
-        String(sextaSanta.getDate()).padStart(2, "0");
-
-    datas.push(dataSextaSanta);
-
-    return datas.sort();
 }
 
 // ========================================
-// EXIBIR LISTA DE FERIADOS NACIONAIS
+// EXIBIR FERIADOS NACIONAIS
 // ========================================
 
 function mostrarFeriadosNacionais() {
@@ -193,7 +166,7 @@ function mostrarFeriadosNacionais() {
             ${feriadosDoAno.map(data => {
                 const dataObjeto = converterData(data);
                 const mesDia = data.substring(5);
-                const nome = nomesFeriados[mesDia] || "Sexta-feira Santa";
+                const nome = nomesFeriados[mesDia] || "Feriado nacional";
 
                 return `
                     <div class="feriado-item">
@@ -241,6 +214,7 @@ function calcularDiasUteis(inicio, fim) {
     let quantidade = 0;
     let data = new Date(inicio);
 
+    // Não conta o dia inicial.
     data.setDate(data.getDate() + 1);
 
     while (data <= fim) {
@@ -310,10 +284,16 @@ function atualizarBotaoCalculo() {
 
 function calcularDias() {
     const campoNome = document.getElementById("nome");
-    const valorInicio = document.getElementById("dataInicio").value;
-    const valorFim = document.getElementById("dataFim").value;
+    const campoInicio = document.getElementById("dataInicio");
+    const campoFim = document.getElementById("dataFim");
     const resultado = document.getElementById("resultado");
 
+    if (!campoNome || !campoInicio || !campoFim || !resultado) {
+        return;
+    }
+
+    const valorInicio = campoInicio.value;
+    const valorFim = campoFim.value;
     const nome = campoNome.value.trim();
 
     if (!valorInicio || !valorFim) {
@@ -371,11 +351,11 @@ function calcularDias() {
 
         <p>${calcularContagemRegressiva(fim)}</p>
 
-        <button onclick="compartilharResultado()">
+        <button type="button" onclick="compartilharResultado()">
             Compartilhar resultado
         </button>
 
-        <button onclick="limparCampos()">
+        <button type="button" onclick="limparCampos()">
             Nova contagem
         </button>
     `;
@@ -443,10 +423,14 @@ function limparCampos() {
 // ========================================
 
 function salvarHistorico() {
-    localStorage.setItem(
-        "contador360_historico",
-        JSON.stringify(historico)
-    );
+    try {
+        localStorage.setItem(
+            "contador360_historico",
+            JSON.stringify(historico)
+        );
+    } catch (erro) {
+        alert("Não foi possível salvar o histórico no navegador.");
+    }
 }
 
 function mostrarHistorico() {
@@ -486,11 +470,11 @@ function mostrarHistorico() {
                 até ${formatarData(converterData(item.fim))}
             </p>
 
-            <button onclick="editarHistorico(${item.id})">
+            <button type="button" onclick="editarHistorico(${Number(item.id)})">
                 Editar
             </button>
 
-            <button onclick="excluirHistorico(${item.id})">
+            <button type="button" onclick="excluirHistorico(${Number(item.id)})">
                 Excluir
             </button>
         </div>
@@ -535,6 +519,12 @@ function editarHistorico(id) {
 function excluirHistorico(id) {
     const idNumerico = Number(id);
 
+    const confirmacao = confirm(
+        "Tem certeza de que deseja excluir esta contagem?"
+    );
+
+    if (!confirmacao) return;
+
     historico = historico.filter(
         item => item.id !== idNumerico
     );
@@ -578,6 +568,69 @@ function limparHistorico() {
 }
 
 // ========================================
+// EXPORTAR HISTÓRICO CSV
+// ========================================
+
+function exportarHistorico() {
+    if (historico.length === 0) {
+        alert("Não há contagens no histórico para exportar.");
+        return;
+    }
+
+    function prepararCampoCSV(valor) {
+        const texto = String(valor ?? "").replace(/"/g, '""');
+        return `"${texto}"`;
+    }
+
+    const linhas = [
+        [
+            "Nome da contagem",
+            "Data inicial",
+            "Data final",
+            "Dias corridos",
+            "Dias úteis"
+        ],
+        ...historico.map(item => [
+            item.nome || "Minha contagem",
+            formatarData(converterData(item.inicio)),
+            formatarData(converterData(item.fim)),
+            item.corridos ?? "",
+            item.uteis ?? ""
+        ])
+    ];
+
+    const conteudoCSV = "\uFEFF" + linhas
+        .map(linha => linha.map(prepararCampoCSV).join(";"))
+        .join("\r\n");
+
+    const arquivo = new Blob(
+        [conteudoCSV],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+
+    const hoje = new Date();
+
+    const dataArquivo =
+        hoje.getFullYear() + "-" +
+        String(hoje.getMonth() + 1).padStart(2, "0") + "-" +
+        String(hoje.getDate()).padStart(2, "0");
+
+    link.href = url;
+    link.download = `contador360_historico_${dataArquivo}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    alert("Histórico exportado com sucesso!");
+}
+
+// ========================================
 // COMPARTILHAMENTO
 // ========================================
 
@@ -606,12 +659,17 @@ Dias úteis: ${item.uteis}`;
                 text: texto,
                 url: link.href
             });
-        } else {
+        } else if (
+            navigator.clipboard &&
+            navigator.clipboard.writeText
+        ) {
             await navigator.clipboard.writeText(
                 texto + "\n" + link.href
             );
 
             alert("Resultado e link copiados!");
+        } else {
+            prompt("Copie o resultado abaixo:", texto + "\n" + link.href);
         }
     } catch (erro) {
         if (erro.name !== "AbortError") {
@@ -643,10 +701,16 @@ function adicionarFeriado() {
 
     feriados.push(data);
 
-    localStorage.setItem(
-        "contador360_feriados",
-        JSON.stringify(feriados)
-    );
+    try {
+        localStorage.setItem(
+            "contador360_feriados",
+            JSON.stringify(feriados)
+        );
+    } catch (erro) {
+        feriados.pop();
+        alert("Não foi possível salvar o feriado.");
+        return;
+    }
 
     campo.value = "";
 
@@ -658,11 +722,16 @@ function mostrarFeriados() {
 
     if (!lista) return;
 
+    if (feriados.length === 0) {
+        lista.innerHTML = "<p>Nenhum feriado personalizado cadastrado.</p>";
+        return;
+    }
+
     lista.innerHTML = feriados.map(data => `
         <div class="feriado-item">
             <span>${formatarData(converterData(data))}</span>
 
-            <button onclick="removerFeriado('${data}')">
+            <button type="button" onclick="removerFeriado('${data}')">
                 Remover
             </button>
         </div>
@@ -674,10 +743,15 @@ function removerFeriado(data) {
         item => item !== data
     );
 
-    localStorage.setItem(
-        "contador360_feriados",
-        JSON.stringify(feriados)
-    );
+    try {
+        localStorage.setItem(
+            "contador360_feriados",
+            JSON.stringify(feriados)
+        );
+    } catch (erro) {
+        alert("Não foi possível atualizar os feriados.");
+        return;
+    }
 
     mostrarFeriados();
 }
@@ -685,6 +759,7 @@ function removerFeriado(data) {
 // ========================================
 // TEMA CLARO E ESCURO
 // ========================================
+
 
 function aplicarTema(tema) {
     document.body.setAttribute("data-tema", tema);
@@ -701,7 +776,11 @@ function aplicarTema(tema) {
         }
     }
 
-    localStorage.setItem("contador360_tema", tema);
+    try {
+        localStorage.setItem("contador360_tema", tema);
+    } catch (erro) {
+        console.warn("Não foi possível salvar o tema.", erro);
+    }
 }
 
 function alternarTema() {
@@ -715,11 +794,20 @@ function alternarTema() {
 }
 
 function carregarTema() {
-    const temaSalvo =
-        localStorage.getItem("contador360_tema") || "claro";
+    let temaSalvo = "claro";
 
-    aplicarTema(temaSalvo);
+    try {
+        temaSalvo =
+            localStorage.getItem("contador360_tema") || "claro";
+    } catch (erro) {
+        console.warn("Não foi possível carregar o tema.", erro);
+    }
+
+    aplicarTema(
+        temaSalvo === "escuro" ? "escuro" : "claro"
+    );
 }
+
 
 // ========================================
 // VOLTAR AO TOPO
@@ -745,6 +833,10 @@ document.addEventListener("DOMContentLoaded", () => {
     atualizarBotaoCalculo();
 
     const botaoTopo = document.getElementById("voltarTopo");
+
+    if (botaoTopo) {
+        botaoTopo.style.display = "none";
+    }
 
     window.addEventListener("scroll", () => {
         if (botaoTopo) {
@@ -773,3 +865,254 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+// ========================================
+// IMPORTAR HISTÓRICO CSV
+// ========================================
+
+function importarHistorico(event) {
+    const campoArquivo = event.target;
+    const arquivo = campoArquivo.files[0];
+
+    if (!arquivo) return;
+
+    if (!arquivo.name.toLowerCase().endsWith(".csv")) {
+        alert("Selecione um arquivo CSV válido.");
+        campoArquivo.value = "";
+        return;
+    }
+
+    const leitor = new FileReader();
+
+    leitor.onload = function (e) {
+        try {
+            const conteudo = String(e.target.result)
+                .replace(/^\uFEFF/, "");
+
+            const linhas = [];
+            let linha = [];
+            let campo = "";
+            let aspas = false;
+
+            for (let i = 0; i < conteudo.length; i++) {
+                const caractere = conteudo[i];
+
+                if (caractere === '"') {
+                    if (aspas && conteudo[i + 1] === '"') {
+                        campo += '"';
+                        i++;
+                    } else {
+                        aspas = !aspas;
+                    }
+                } else if (caractere === ";" && !aspas) {
+                    linha.push(campo);
+                    campo = "";
+                } else if (
+                    (caractere === "\n" || caractere === "\r") &&
+                    !aspas
+                ) {
+                    linha.push(campo);
+                    campo = "";
+
+                    if (linha.some(valor => valor.trim() !== "")) {
+                        linhas.push(linha);
+                    }
+
+                    linha = [];
+
+                    if (
+                        caractere === "\r" &&
+                        conteudo[i + 1] === "\n"
+                    ) {
+                        i++;
+                    }
+                } else {
+                    campo += caractere;
+                }
+            }
+
+            if (aspas) {
+                throw new Error("O arquivo CSV possui aspas sem fechamento.");
+            }
+
+            linha.push(campo);
+
+            if (linha.some(valor => valor.trim() !== "")) {
+                linhas.push(linha);
+            }
+
+            if (linhas.length < 2) {
+                throw new Error("O arquivo não possui contagens.");
+            }
+
+            const cabecalho = linhas[0].map(valor =>
+                valor.trim().toLowerCase()
+            );
+
+            const colunas = [
+                "nome da contagem",
+                "data inicial",
+                "data final",
+                "dias corridos",
+                "dias úteis"
+            ];
+
+            const indices = colunas.map(nome =>
+                cabecalho.indexOf(nome)
+            );
+
+            if (indices.some(indice => indice === -1)) {
+                throw new Error(
+                    "O arquivo não possui o formato do Contador360."
+                );
+            }
+
+            function converterDataCSV(valor) {
+                const partes = valor.trim().split("/");
+
+                if (partes.length !== 3) return null;
+
+                const [dia, mes, ano] = partes.map(Number);
+
+                if (
+                    !Number.isInteger(dia) ||
+                    !Number.isInteger(mes) ||
+                    !Number.isInteger(ano) ||
+                    ano < 1000 ||
+                    mes < 1 ||
+                    mes > 12
+                ) {
+                    return null;
+                }
+
+                const data = new Date(ano, mes - 1, dia);
+
+                if (
+                    data.getFullYear() !== ano ||
+                    data.getMonth() !== mes - 1 ||
+                    data.getDate() !== dia
+                ) {
+                    return null;
+                }
+
+                return (
+                    ano + "-" +
+                    String(mes).padStart(2, "0") + "-" +
+                    String(dia).padStart(2, "0")
+                );
+            }
+
+            const importados = [];
+
+            for (let i = 1; i < linhas.length; i++) {
+                const registro = linhas[i];
+
+                const nome = registro[indices[0]]?.trim();
+                const inicio = converterDataCSV(
+                    registro[indices[1]] || ""
+                );
+                const fim = converterDataCSV(
+                    registro[indices[2]] || ""
+                );
+
+                if (!inicio || !fim) {
+                    throw new Error(
+                        "Existe uma data inválida na linha " + (i + 1) + "."
+                    );
+                }
+
+                const dataInicio = converterData(inicio);
+                const dataFim = converterData(fim);
+
+                if (dataFim < dataInicio) {
+                    throw new Error(
+                        "A data final é anterior à inicial na linha " +
+                        (i + 1) + "."
+                    );
+                }
+
+                importados.push({
+                    id: Date.now() + i,
+                    nome: nome || "Minha contagem",
+                    inicio,
+                    fim,
+                    corridos: diferencaEmDias(dataInicio, dataFim),
+                    uteis: calcularDiasUteis(dataInicio, dataFim)
+                });
+            }
+
+            // ========================================
+            // REMOVER DUPLICATAS DA IMPORTAÇÃO
+            // ========================================
+
+            function chaveRegistro(item) {
+                return [
+                    String(item.nome).trim().toLowerCase(),
+                    item.inicio,
+                    item.fim
+                ].join("|");
+            }
+
+            const chavesExistentes = new Set(
+                historico.map(chaveRegistro)
+            );
+
+            const chavesNovos = new Set();
+            const novosUnicos = [];
+
+            importados.forEach(item => {
+                const chave = chaveRegistro(item);
+
+                if (
+                    !chavesExistentes.has(chave) &&
+                    !chavesNovos.has(chave)
+                ) {
+                    novosUnicos.push(item);
+                    chavesNovos.add(chave);
+                }
+            });
+
+            // Novos registros aparecem primeiro.
+            // O histórico continua limitado a 20 registros.
+
+            const historicoAnterior = [...historico];
+
+            historico = [
+                ...novosUnicos,
+                ...historicoAnterior
+            ].slice(0, 20);
+
+            // Conta somente os registros novos que
+            // realmente permaneceram no histórico.
+
+            const adicionados = historico.filter(item =>
+                chavesNovos.has(chaveRegistro(item))
+            ).length;
+
+            salvarHistorico();
+            mostrarHistorico();
+
+            alert(
+                "Importação concluída!\n\n" +
+                importados.length + " contagem(ns) encontrada(s).\n" +
+                adicionados + " nova(s) contagem(ns) adicionada(s).\n\n" +
+                "O histórico permite até 20 contagens."
+            );
+
+        } catch (erro) {
+            alert(
+                "Não foi possível importar o arquivo:\n" +
+                erro.message
+            );
+        }
+
+        campoArquivo.value = "";
+    };
+
+    leitor.onerror = function () {
+        alert("Erro ao ler o arquivo selecionado.");
+        campoArquivo.value = "";
+    };
+
+    leitor.readAsText(arquivo, "UTF-8");
+}
