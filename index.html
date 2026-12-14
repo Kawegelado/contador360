@@ -7,16 +7,20 @@
 
     <title>Contador360 | Contador de Dias</title>
 
-    <meta name="description" content="Calcule dias corridos e dias úteis entre duas datas.">
+    <meta name="description" content="Calcule dias corridos e dias úteis entre duas datas, consulte feriados nacionais e organize suas contagens no Contador360.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://kawegelado.github.io/contador360/">
+    <meta name="author" content="Contador360">
     <meta name="theme-color" content="#101d35">
+
+    <link rel="canonical" href="https://kawegelado.github.io/contador360/">
+
     <meta name="google-site-verification" content="fvXd8svWP4nkvINHECcTu9sF0jBs_h-TW7koTxuXvi4">
 
     <meta property="og:title" content="Contador360 | Contador de Dias">
     <meta property="og:description" content="Calcule dias corridos e dias úteis entre duas datas.">
     <meta property="og:url" content="https://kawegelado.github.io/contador360/">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
 
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
@@ -24,39 +28,46 @@
 
 <body>
 
+    <!-- CABEÇALHO -->
     <header class="topo">
+        <h1>Contador<span>360</span></h1>
 
-    <button
-        type="button"
-        id="botaoTema"
-        class="botao-tema"
-        onclick="alternarTema()"
-        aria-label="Ativar tema escuro"
-    >
-        🌙 Tema escuro
-    </button>
+        <p>Conte o tempo. Valorize cada momento.</p>
 
-    <h1>Contador<span>360</span></h1>
-
-    <p>Conte o tempo. Valorize cada momento.</p>
-
-</header>
+        <button
+            type="button"
+            id="botaoTema"
+            class="botao-tema"
+            onclick="alternarTema()"
+            aria-label="Alternar entre tema claro e escuro">
+            Alternar tema
+        </button>
+    </header>
 
     <main class="container">
 
-        <section class="apresentacao">
-            <h2>Calcule seus dias</h2>
+        <!-- APRESENTAÇÃO -->
+        <section class="apresentacao" aria-labelledby="titulo-apresentacao">
+            <h2 id="titulo-apresentacao">Calcule seus dias</h2>
+
             <p>
                 Descubra quantos dias se passaram entre duas datas.
                 Use para trabalho, férias, viagens, namoro e muito mais!
             </p>
         </section>
 
-        <section class="calculadora">
-            <h2>Nova contagem</h2>
+        <!-- CALCULADORA -->
+        <section class="calculadora" aria-labelledby="titulo-calculadora">
+            <h2 id="titulo-calculadora">Nova contagem</h2>
 
             <label for="nome">Nome da contagem</label>
-            <input type="text" id="nome" placeholder="Ex.: Minhas férias">
+            <input
+                type="text"
+                id="nome"
+                placeholder="Ex.: Minhas férias"
+                maxlength="100"
+                autocomplete="off"
+            >
 
             <label for="dataInicio">Data inicial</label>
             <input type="date" id="dataInicio">
@@ -68,80 +79,123 @@
                 Calcular dias
             </button>
 
-            <div id="resultado" class="resultado"></div>
+            <div
+                id="resultado"
+                class="resultado"
+                aria-live="polite"
+                aria-atomic="true">
+            </div>
         </section>
 
-        <section class="calculadora">
-            <h2>Feriados</h2>
+        <!-- FERIADOS MANUAIS -->
+        <section class="calculadora" aria-labelledby="titulo-feriados">
+            <h2 id="titulo-feriados">Feriados</h2>
+
             <p>Adicione feriados para descontá-los dos dias úteis.</p>
 
             <label for="feriado">Data do feriado</label>
 
             <div class="campo-feriado">
-                <input type="date" id="feriado">
+                <input
+                    type="date"
+                    id="feriado"
+                    aria-label="Data do feriado"
+                >
 
                 <button type="button" onclick="adicionarFeriado()">
                     Adicionar
                 </button>
             </div>
 
-            <div id="listaFeriados"></div>
-            <hr>
-
-<h3>Feriados nacionais do Brasil</h3>
-
-<p>Consulte os feriados nacionais de cada ano.</p>
-
-<label for="anoFeriados">Selecione o ano:</label>
-
-<select id="anoFeriados" onchange="mostrarFeriadosNacionais()">
-</select>
-
-<div id="listaFeriadosNacionais"></div>
+            <div id="listaFeriados" aria-live="polite"></div>
         </section>
 
-        <section class="historico">
-            <h2>Histórico de contagens</h2>
+        <!-- FERIADOS NACIONAIS -->
+        <section class="calculadora" aria-labelledby="titulo-nacionais">
+            <h2 id="titulo-nacionais">Feriados nacionais</h2>
 
-            <label for="pesquisaHistorico">
-                Pesquisar contagem
-            </label>
+            <p>Consulte os feriados nacionais de cada ano.</p>
+
+            <label for="anoFeriados">Selecione o ano</label>
+
+            <select
+                id="anoFeriados"
+                onchange="mostrarFeriadosNacionais()">
+            </select>
+
+            <div id="listaFeriadosNacionais" aria-live="polite"></div>
+        </section>
+
+        <!-- HISTÓRICO -->
+        <section class="historico" aria-labelledby="titulo-historico">
+
+            <h2 id="titulo-historico">Histórico de contagens</h2>
+
+            <p>Suas contagens salvas aparecerão aqui.</p>
+
+            <label for="pesquisaHistorico">Pesquisar contagem</label>
 
             <input
                 type="search"
                 id="pesquisaHistorico"
-                placeholder="Digite o nome de uma contagem..."
+                placeholder="Digite o nome da contagem..."
                 oninput="filtrarHistorico()"
+                autocomplete="off"
             >
 
-            <button
-                type="button"
-                onclick="limparHistorico()"
-                class="botao-limpar"
-            >
-                Limpar todo o histórico
-            </button>
+            <div id="listaHistorico" aria-live="polite">
+                <p>Nenhuma contagem salva ainda.</p>
+            </div>
 
-            <div id="listaHistorico">
-                <p>Suas contagens salvas aparecerão aqui.</p>
+            <div class="acoes-historico">
+
+                <button
+                    type="button"
+                    class="botao-exportar"
+                    onclick="exportarHistorico()">
+                    Exportar histórico CSV
+                </button>
+
+                <label
+                    class="botao-importar"
+                    for="arquivoHistorico">
+                    Importar histórico CSV
+                </label>
+
+                <input
+                    type="file"
+                    id="arquivoHistorico"
+                    accept=".csv,text/csv"
+                    onchange="importarHistorico(event)"
+                    hidden
+                >
+
+                <button
+                    type="button"
+                    class="botao-limpar"
+                    onclick="limparHistorico()">
+                    Limpar histórico
+                </button>
+
             </div>
         </section>
 
     </main>
 
+    <!-- RODAPÉ -->
     <footer>
         <p>© 2026 Contador360 - Todos os direitos reservados.</p>
     </footer>
 
-<button
-    type="button"
-    id="voltarTopo"
-    class="botao-voltar-topo"
-    onclick="voltarAoTopo()"
-    aria-label="Voltar ao topo"
->
-    ↑
-</button>
+    <!-- VOLTAR AO TOPO -->
+    <button
+        type="button"
+        id="voltarTopo"
+        class="botao-voltar-topo"
+        onclick="voltarAoTopo()"
+        aria-label="Voltar ao topo">
+        ↑
+    </button>
 
     <script src="script.js"></script>
 
